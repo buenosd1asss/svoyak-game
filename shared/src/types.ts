@@ -166,7 +166,7 @@ export interface RoomStateSnapshot {
   currentTurnPlayerId: string | null;
   nextPriorityPlayerId: string | null; // From PASS_TURN modifier
   board: BoardCell[];
-  boardCategories: { id: string; name: string }[];
+  boardCategories: { id: string; name: string; description?: string | null }[];
   boardValues: number[];
   activeQuestion: ActiveQuestionState | null;
   activeModifier: ActiveModifierState | null;

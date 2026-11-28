@@ -25,7 +25,7 @@ async function main() {
 
   // 2. Маркер актуального пакета из 6 выпусков — «Эффект Манделы»
   const ep6Marker = await prisma.category.findUnique({
-    where: { name: 'Криминал и великие аферы' },
+    where: { name: 'Отношения, свидания и этикет' },
   });
 
   if (!ep6Marker) {

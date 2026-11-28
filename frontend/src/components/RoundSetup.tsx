@@ -185,6 +185,11 @@ export const RoundSetup: React.FC<RoundSetupProps> = ({
               >
                 <div className="min-w-0">
                   <div className="font-semibold text-sm text-white truncate">{cat.name}</div>
+                  {cat.description && (
+                    <div className="text-[11px] text-indigo-200/75 line-clamp-2 mt-0.5 leading-snug">
+                      {cat.description}
+                    </div>
+                  )}
                   <div
                     className={`text-xs mt-0.5 ${
                       enough ? 'text-indigo-300' : 'text-rose-400 font-semibold'

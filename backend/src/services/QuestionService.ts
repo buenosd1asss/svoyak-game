@@ -230,6 +230,7 @@ export class QuestionService {
     return cats.map((cat) => ({
       id: cat.id,
       name: cat.name,
+      description: cat.description,
       questions: cat.questions.map((q) => ({
         id: q.id,
         categoryId: q.categoryId,

@@ -3,7 +3,7 @@ import { RotateCcw, Sparkles } from 'lucide-react';
 import { ALL_MODIFIER_TYPES, BoardCell, MODIFIER_CATALOG, ModifierType } from '@svoyak/shared';
 
 interface GameBoardProps {
-  categories: { id: string; name: string }[];
+  categories: { id: string; name: string; description?: string | null }[];
   values: number[];
   cells: BoardCell[];
   interactive: boolean;
@@ -76,15 +76,28 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         {categories.map((cat, rowIdx) => (
           <React.Fragment key={`${cat.id}_${rowIdx}`}>
             <div
-              className={`tv-category-cell rounded-xl flex items-center font-display font-bold uppercase tracking-wide text-indigo-50 ${
+              className={`tv-category-cell rounded-xl flex flex-col justify-center font-display font-bold uppercase tracking-wide text-indigo-50 ${
                 isTv
-                  ? 'min-h-[84px] px-4 text-lg sm:text-xl'
+                  ? 'min-h-[84px] px-4 py-2 text-lg sm:text-xl'
                   : compact
-                  ? 'sticky left-0 z-10 min-h-[50px] px-2.5 py-1.5 text-[11px] leading-tight shadow-md'
-                  : 'min-h-[64px] px-3 sm:px-4 text-xs sm:text-sm md:text-base'
+                  ? 'sticky left-0 z-10 min-h-[54px] px-2.5 py-1.5 text-[11px] leading-tight shadow-md'
+                  : 'min-h-[68px] px-3 sm:px-4 py-2 text-xs sm:text-sm md:text-base'
               }`}
             >
               <span className={compact ? 'break-words' : 'line-clamp-2'}>{cat.name}</span>
+              {cat.description && (
+                <span
+                  className={`font-sans font-normal normal-case tracking-normal text-indigo-200/80 mt-0.5 leading-snug ${
+                    isTv
+                      ? 'text-xs sm:text-sm line-clamp-2'
+                      : compact
+                      ? 'text-[9px] line-clamp-2'
+                      : 'text-[11px] line-clamp-2'
+                  }`}
+                >
+                  {cat.description}
+                </span>
+              )}
             </div>
 
             {values.map((val, colIdx) => {

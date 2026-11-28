@@ -39,7 +39,7 @@ export interface RoomEngineData {
   currentTurnPlayerId: string | null;
   nextPriorityPlayerId: string | null;
   board: BoardCell[];
-  boardCategories: { id: string; name: string }[];
+  boardCategories: { id: string; name: string; description?: string | null }[];
   boardValues: number[];
   /** Карта cellId -> QuestionWithAnswer (хранится на сервере, не отдается игрокам заранее) */
   cellQuestions: Record<string, QuestionWithAnswer>;
@@ -53,6 +53,7 @@ export interface RoomEngineData {
 export interface CategoryQuestionPool {
   id: string;
   name: string;
+  description?: string | null;
   questions: QuestionWithAnswer[];
 }
 
@@ -305,7 +306,7 @@ export class GameEngine {
 
     state.currentRound = roundNumber;
     state.board = board;
-    state.boardCategories = selectedPools.map((p) => ({ id: p.id, name: p.name }));
+    state.boardCategories = selectedPools.map((p) => ({ id: p.id, name: p.name, description: p.description ?? null }));
     state.boardValues = values;
     state.cellQuestions = cellQuestions;
     state.activeQuestion = null;
