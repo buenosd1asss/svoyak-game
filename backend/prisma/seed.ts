@@ -1,22 +1,21 @@
 import { PrismaClient } from '@prisma/client';
-import { OLD_ACADEMIC_CATEGORY_NAMES, SEED_CATEGORIES } from './seedData';
+import { PREVIOUS_DEFAULT_CATEGORY_NAMES, SEED_CATEGORIES } from './seedData';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Начинаю обновление/наполнение базы данных «СВОЯК»...');
+  console.log('Начинаю обновление базы данных «СВОЯК» (мега-пакет из 5 выпусков Коваля)...');
 
-  // Проверяем, загружен ли уже новый современный набор категорий (маркер — «Мемы и интернет»)
-  const modernMarker = await prisma.category.findUnique({
-    where: { name: 'Мемы и интернет' },
+  // Маркер мега-пакета из 5 выпусков — категория «Не пельмени!»
+  const megaPackMarker = await prisma.category.findUnique({
+    where: { name: 'Не пельмени!' },
   });
 
-  if (!modernMarker) {
-    console.log('Обнаружен старый или пустой набор. Обновляю стандартные категории на современные...');
-    // Удаляем только старые стандартные категории (пользовательские категории останутся нетронутыми)
+  if (!megaPackMarker) {
+    console.log('Обновляю стандартные категории на мега-пакет из 5 выпусков Свояка...');
     await prisma.category.deleteMany({
       where: {
-        name: { in: OLD_ACADEMIC_CATEGORY_NAMES },
+        name: { in: PREVIOUS_DEFAULT_CATEGORY_NAMES },
       },
     });
   }
