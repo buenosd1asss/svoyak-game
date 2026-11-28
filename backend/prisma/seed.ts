@@ -8,7 +8,7 @@ async function main() {
 
   // Маркер мега-пакета из 5 выпусков — категория «Не пельмени!»
   const megaPackMarker = await prisma.category.findUnique({
-    where: { name: 'Не пельмени!' },
+    where: { name: 'Эффект Манделы' },
   });
 
   if (!megaPackMarker) {

@@ -486,8 +486,8 @@ export const LibraryPage: React.FC = () => {
                 <input
                   type="number"
                   required
-                  min={10}
-                  step={50}
+                  min={1}
+                  step={1}
                   value={qValue}
                   onChange={(e) => setQValue(Number(e.target.value))}
                   className="w-full rounded-xl border border-indigo-400/30 bg-slate-950/80 px-3 py-2 text-sm text-white"
