@@ -9,6 +9,7 @@ interface GameBoardProps {
   interactive: boolean;
   isHost?: boolean;
   isTv?: boolean;
+  compact?: boolean;
   onSelectCell?: (cellId: string) => void;
   onRestoreCell?: (cellId: string) => void;
   onPlaceModifier?: (cellId: string, modifierType: ModifierType | null) => void;
@@ -21,6 +22,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   interactive,
   isHost = false,
   isTv = false,
+  compact = false,
   onSelectCell,
   onRestoreCell,
   onPlaceModifier,
@@ -32,22 +34,39 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     cellMap.set(`${c.row}_${c.col}`, c);
   }
 
+  const minGridWidth = compact
+    ? Math.max(340, 128 + values.length * 62)
+    : 640;
+
+  const gridTemplateColumns = compact
+    ? `minmax(122px, 1.4fr) repeat(${values.length}, minmax(56px, 1fr))`
+    : `minmax(160px, 1.8fr) repeat(${values.length}, minmax(72px, 1fr))`;
+
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full overflow-x-auto pb-1">
       <div
-        className="grid gap-2 sm:gap-3 min-w-[640px]"
+        className={`grid ${compact ? 'gap-1.5' : 'gap-2 sm:gap-3'}`}
         style={{
-          gridTemplateColumns: `minmax(160px, 1.8fr) repeat(${values.length}, minmax(72px, 1fr))`,
+          minWidth: `${minGridWidth}px`,
+          gridTemplateColumns,
         }}
       >
         {/* Заголовок номиналов */}
-        <div className="rounded-xl bg-slate-950/70 border border-indigo-500/20 px-3 py-2 text-xs font-bold uppercase tracking-widest text-indigo-300 flex items-center">
+        <div
+          className={`rounded-xl bg-slate-950/90 border border-indigo-500/20 font-bold uppercase tracking-wider text-indigo-300 flex items-center ${
+            compact
+              ? 'sticky left-0 z-10 px-2.5 py-1.5 text-[10px]'
+              : 'px-3 py-2 text-xs tracking-widest'
+          }`}
+        >
           Категория
         </div>
         {values.map((v) => (
           <div
             key={v}
-            className="rounded-xl bg-slate-950/70 border border-amber-400/25 px-2 py-2 text-center font-display text-sm sm:text-base font-extrabold text-amber-300 tracking-wider"
+            className={`rounded-xl bg-slate-950/75 border border-amber-400/25 text-center font-display font-extrabold text-amber-300 tracking-wider ${
+              compact ? 'px-1 py-1.5 text-xs' : 'px-2 py-2 text-sm sm:text-base'
+            }`}
           >
             {v}
           </div>
@@ -57,17 +76,26 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         {categories.map((cat, rowIdx) => (
           <React.Fragment key={`${cat.id}_${rowIdx}`}>
             <div
-              className={`tv-category-cell rounded-xl px-3 sm:px-4 flex items-center font-display font-bold uppercase tracking-wide text-indigo-50 ${
-                isTv ? 'min-h-[84px] text-lg sm:text-xl' : 'min-h-[64px] text-xs sm:text-sm md:text-base'
+              className={`tv-category-cell rounded-xl flex items-center font-display font-bold uppercase tracking-wide text-indigo-50 ${
+                isTv
+                  ? 'min-h-[84px] px-4 text-lg sm:text-xl'
+                  : compact
+                  ? 'sticky left-0 z-10 min-h-[50px] px-2.5 py-1.5 text-[11px] leading-tight shadow-md'
+                  : 'min-h-[64px] px-3 sm:px-4 text-xs sm:text-sm md:text-base'
               }`}
             >
-              <span className="line-clamp-2">{cat.name}</span>
+              <span className={compact ? 'break-words' : 'line-clamp-2'}>{cat.name}</span>
             </div>
 
             {values.map((val, colIdx) => {
               const cell = cellMap.get(`${rowIdx}_${colIdx}`);
               if (!cell) {
-                return <div key={`${rowIdx}_${colIdx}`} className="min-h-[64px]" />;
+                return (
+                  <div
+                    key={`${rowIdx}_${colIdx}`}
+                    className={compact ? 'min-h-[50px]' : 'min-h-[64px]'}
+                  />
+                );
               }
 
               // Использованная ячейка остается пустым пространством, чтобы таблица не перестраивалась
@@ -76,7 +104,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   <div
                     key={cell.id}
                     className={`rounded-xl border border-dashed border-slate-800/60 bg-slate-950/20 flex items-center justify-center group relative ${
-                      isTv ? 'min-h-[84px]' : 'min-h-[64px]'
+                      isTv ? 'min-h-[84px]' : compact ? 'min-h-[50px]' : 'min-h-[64px]'
                     }`}
                   >
                     {isHost && onRestoreCell && (
@@ -100,9 +128,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     type="button"
                     disabled={!interactive}
                     onClick={() => onSelectCell?.(cell.id)}
-                    className={`tv-cell w-full h-full rounded-xl flex flex-col items-center justify-center font-display font-black tracking-tight ${
-                      isTv ? 'min-h-[84px] text-3xl sm:text-4xl' : 'min-h-[64px] text-xl sm:text-2xl md:text-3xl'
-                    } ${interactive ? 'cursor-pointer' : 'cursor-default opacity-90'}`}
+                    className={`tv-cell w-full h-full rounded-xl flex flex-col items-center justify-center font-display font-black tracking-tight active:scale-95 ${
+                      isTv
+                        ? 'min-h-[84px] text-3xl sm:text-4xl'
+                        : compact
+                        ? 'min-h-[50px] text-base sm:text-lg'
+                        : 'min-h-[64px] text-xl sm:text-2xl md:text-3xl'
+                    } ${
+                      interactive
+                        ? 'cursor-pointer ring-1 ring-amber-400/30'
+                        : 'cursor-default opacity-85'
+                    }`}
                   >
                     <span className="gold-text drop-shadow">{val}</span>
                     {isHost && cell.isModifier && cell.modifierType && (
