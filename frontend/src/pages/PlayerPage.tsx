@@ -137,16 +137,6 @@ export const PlayerPage: React.FC = () => {
     });
   };
 
-  const handleSelectCell = (cellId: string) => {
-    socketRef.current?.emit(
-      'game:selectCell',
-      { code: code.toUpperCase(), cellId },
-      (res) => {
-        if (!res.ok && res.error) showToast(res.error);
-      }
-    );
-  };
-
   const handlePickTarget = (targetPlayerId: string) => {
     socketRef.current?.emit(
       'game:selectModifierTarget',
@@ -197,12 +187,6 @@ export const PlayerPage: React.FC = () => {
   }
 
   const isMyTurn = state.currentTurnPlayerId === session.playerId;
-  const canSelectCell =
-    state.status === 'PLAYING' &&
-    isMyTurn &&
-    state.settings.allowPlayerCellSelect &&
-    !activeQ &&
-    !activeMod;
   const needMyModifierTarget =
     activeMod?.awaitingTarget && activeMod.winnerId === session.playerId;
   const currentTurnPlayer = state.players.find((p) => p.id === state.currentTurnPlayerId);
@@ -331,7 +315,7 @@ export const PlayerPage: React.FC = () => {
           </div>
         )}
 
-        {/* ИГРОВОЕ ПОЛЕ ДЛЯ ИГРОКОВ */}
+        {/* ИГРОВОЕ ПОЛЕ ДЛЯ ИГРОКОВ (ТОЛЬКО ПРОСМОТР) */}
         {showingBoard && (
           <div className="studio-panel rounded-2xl p-3 sm:p-4 space-y-2.5 relative">
             {state.status === 'PAUSED' && (
@@ -344,13 +328,13 @@ export const PlayerPage: React.FC = () => {
 
             <div
               className={`rounded-xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 ${
-                canSelectCell
+                isMyTurn
                   ? 'bg-amber-400/20 border border-amber-400/60 text-amber-200'
                   : 'bg-slate-950/60 border border-indigo-500/20 text-indigo-200'
               }`}
             >
-              {canSelectCell ? (
-                <span>👑 Ваш ход! Нажмите на ячейку, чтобы выбрать вопрос</span>
+              {isMyTurn ? (
+                <span>👑 Ваш ход! Назовите категорию и номинал ведущему</span>
               ) : (
                 <span>
                   Сейчас выбирает:{' '}
@@ -363,10 +347,9 @@ export const PlayerPage: React.FC = () => {
               categories={state.boardCategories}
               values={state.boardValues}
               cells={state.board}
-              interactive={canSelectCell}
+              interactive={false}
               isHost={false}
               compact={true}
-              onSelectCell={handleSelectCell}
             />
           </div>
         )}
