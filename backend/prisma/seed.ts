@@ -25,7 +25,7 @@ async function main() {
 
   // 2. Маркер актуального пакета из 6 выпусков — «Эффект Манделы»
   const ep6Marker = await prisma.category.findUnique({
-    where: { name: 'Киберпанк и научная фантастика' },
+    where: { name: 'Криминал и великие аферы' },
   });
 
   if (!ep6Marker) {
@@ -35,6 +35,14 @@ async function main() {
         name: { in: PREVIOUS_DEFAULT_CATEGORY_NAMES },
       },
     });
+  }
+
+  // Обновляем «Мемы и интернет», если там ещё старые мемы
+  const freshMemes = await prisma.question.findFirst({
+    where: { answer: 'Закулисье (The Backrooms)' },
+  });
+  if (!freshMemes) {
+    await prisma.category.deleteMany({ where: { name: 'Мемы и интернет' } });
   }
 
   let createdCategories = 0;
