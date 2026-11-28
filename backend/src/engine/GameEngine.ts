@@ -427,7 +427,7 @@ export class GameEngine {
       this.pushEvent(
         state,
         'CELL_OPENED',
-        `Открыт модификатор «${def.name}» (${cell.categoryName}, ${cell.value})`
+        `Открыт секретный модификатор! (${cell.categoryName}, ${cell.value})`
       );
       this.setSoundCue(state, 'modifierReveal');
       return;
@@ -513,7 +513,7 @@ export class GameEngine {
       state.activeModifier.winnerId = player.id;
       state.activeModifier.winnerName = player.name;
 
-      const def = ModifierService.getDefinition(state.activeModifier.modifierType);
+      const def = ModifierService.getDefinition(state.activeModifier.modifierType!);
       this.pushEvent(
         state,
         'MODIFIER_WON',
@@ -602,7 +602,7 @@ export class GameEngine {
     target?: PlayerState
   ): void {
     if (!state.activeModifier) return;
-    const type = state.activeModifier.modifierType;
+    const type = state.activeModifier.modifierType!;
     const result = ModifierService.execute(type, {
       winner,
       target,
@@ -1001,7 +1001,15 @@ export class GameEngine {
       boardCategories: state.boardCategories,
       boardValues: state.boardValues,
       activeQuestion: projectedQuestion,
-      activeModifier: state.activeModifier ? { ...state.activeModifier } : null,
+      activeModifier: state.activeModifier
+        ? {
+            ...state.activeModifier,
+            modifierType:
+              isHost || state.activeModifier.winnerId !== null
+                ? state.activeModifier.modifierType
+                : null,
+          }
+        : null,
       history: isHost || state.status === 'FINISHED' ? state.history : state.history.slice(0, 15),
       canUndo: isHost && state.undoStack.length > 0,
       standings: ScoreService.computeStandings(state.players),

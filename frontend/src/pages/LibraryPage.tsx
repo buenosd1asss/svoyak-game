@@ -19,6 +19,8 @@ export const LibraryPage: React.FC = () => {
   const [selectedCatId, setSelectedCatId] = useState<string | null>(null);
   const [questions, setQuestions] = useState<QuestionWithAnswer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [unauthorized, setUnauthorized] = useState(false);
+  const [adminPassword, setAdminPassword] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   // Форма категории
@@ -47,14 +49,40 @@ export const LibraryPage: React.FC = () => {
     setLoading(true);
     try {
       const list = await api.listCategories(false);
+      setUnauthorized(false);
       setCategories(list);
       if (!selectedCatId && list.length > 0) {
         setSelectedCatId(list[0].id);
       }
     } catch (err: any) {
-      notify(err.message);
+      if (String(err.message || '').includes('только ведущему')) {
+        setUnauthorized(true);
+      } else {
+        notify(err.message);
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleUnlockLibrary = async (e: React.FormEvent) => {
+    e.preventDefault();
+    sessionStorage.setItem('svoyak_library_password', adminPassword.trim());
+    await loadCategories();
+  };
+
+  const handleExportJson = async () => {
+    try {
+      const data = await api.exportLibrary();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'svoyak-library.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      notify(err.message);
     }
   };
 
@@ -212,6 +240,47 @@ export const LibraryPage: React.FC = () => {
 
   const selectedCat = categories.find((c) => c.id === selectedCatId);
 
+  if (unauthorized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <form
+          onSubmit={handleUnlockLibrary}
+          className="studio-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center space-y-4 animate-pop-in"
+        >
+          <div className="text-4xl">🔒</div>
+          <h1 className="font-display text-2xl font-black gold-text">
+            Библиотека скрыта
+          </h1>
+          <p className="text-sm text-indigo-200">
+            Просматривать и редактировать вопросы может только ведущий, создавший игру, либо администратор по паролю.
+          </p>
+          <input
+            type="password"
+            value={adminPassword}
+            onChange={(e) => setAdminPassword(e.target.value)}
+            placeholder="Пароль ведущего"
+            className="w-full rounded-xl border border-indigo-400/30 bg-slate-950/80 px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-bold text-slate-200 hover:bg-slate-700"
+            >
+              На главную
+            </button>
+            <button
+              type="submit"
+              className="flex-1 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300"
+            >
+              Войти как ведущий
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
       <header className="studio-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -232,13 +301,14 @@ export const LibraryPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={api.exportLibraryUrl()}
+          <button
+            type="button"
+            onClick={handleExportJson}
             className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/30 bg-slate-900/70 px-3.5 py-2 text-sm font-medium text-indigo-100 hover:border-amber-400"
           >
             <Download className="h-4 w-4 text-amber-400" />
             Экспорт JSON
-          </a>
+          </button>
 
           <label className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/30 bg-slate-900/70 px-3.5 py-2 text-sm font-medium text-indigo-100 hover:border-amber-400 cursor-pointer">
             <Upload className="h-4 w-4 text-emerald-400" />

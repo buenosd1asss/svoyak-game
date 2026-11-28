@@ -211,9 +211,9 @@ export function registerSocketHandlers(io: TypedServer): void {
           socket.data.role,
           socket.data.playerId
         );
-        await RoomService.persistRoom(code);
         await broadcastRoomState(io, code);
         cb({ ok: true });
+        RoomService.persistRoom(code).catch((e) => console.error('persistRoom selectCell error:', e));
       } catch (err: any) {
         cb({ ok: false, error: err.message });
       }
@@ -234,9 +234,9 @@ export function registerSocketHandlers(io: TypedServer): void {
         const result = GameEngine.buzz(room.state, socket.data.playerId);
 
         if (result.accepted) {
-          await RoomService.persistRoom(code);
-          await broadcastRoomState(io, code);
           cb({ ok: true, data: { accepted: true, winnerName: result.winnerName } });
+          await broadcastRoomState(io, code);
+          RoomService.persistRoom(code).catch((e) => console.error('persistRoom buzz error:', e));
         } else {
           cb({
             ok: true,

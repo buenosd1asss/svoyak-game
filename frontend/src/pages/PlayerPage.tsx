@@ -24,7 +24,7 @@ export const PlayerPage: React.FC = () => {
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [buzzing, setBuzzing] = useState(false);
+  const lastBuzzAtRef = useRef<number>(0);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -78,7 +78,19 @@ export const PlayerPage: React.FC = () => {
       socket.disconnect();
     });
 
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        if (!socket.connected) {
+          socket.connect();
+        } else {
+          subscribe();
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
       socket.disconnect();
     };
   }, [code]);
@@ -122,16 +134,25 @@ export const PlayerPage: React.FC = () => {
     }
   }
 
-  const handleBuzz = () => {
-    if (buzzerState !== 'OPEN' || buzzing || !socketRef.current) return;
-    setBuzzing(true);
+  const handleBuzz = (e?: React.SyntheticEvent) => {
+    if (e) e.preventDefault();
+    if (buzzerState !== 'OPEN' || !socketRef.current) return;
+    const now = Date.now();
+    if (now - lastBuzzAtRef.current < 250) return;
+    lastBuzzAtRef.current = now;
+
+    if (!socketRef.current.connected) {
+      socketRef.current.connect();
+    }
+
     soundEngine.play('buzzPress');
+    if (navigator.vibrate) navigator.vibrate(40);
+
     socketRef.current.emit('game:buzz', { code: code.toUpperCase() }, (res) => {
-      setBuzzing(false);
       if (res.ok && res.data?.accepted) {
         soundEngine.play('buzzWin');
         if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
-      } else if (res.error) {
+      } else if (res.error && !res.data?.winnerName) {
         showToast(res.error);
       }
     });
@@ -397,19 +418,36 @@ export const PlayerPage: React.FC = () => {
           </div>
         )}
 
-        {/* ОТКРЫТЫЙ МОДИФИКАТОР */}
+        {/* ОТКРЫТЫЙ МОДИФИКАТОР (СЕКРЕТНЫЙ ДО НАЖАТИЯ) */}
         {activeMod && (
           <div className="studio-panel rounded-3xl p-5 text-center border-2 border-fuchsia-400/60 space-y-2.5 animate-pop-in">
-            <div className="text-4xl">{MODIFIER_CATALOG[activeMod.modifierType].icon}</div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-fuchsia-300">
-              Специальный модификатор
-            </div>
-            <div className="font-display text-2xl font-black text-white">
-              {MODIFIER_CATALOG[activeMod.modifierType].name}
-            </div>
-            <p className="text-sm text-indigo-200">
-              {MODIFIER_CATALOG[activeMod.modifierType].description}
-            </p>
+            {activeMod.modifierType ? (
+              <>
+                <div className="text-4xl">{MODIFIER_CATALOG[activeMod.modifierType].icon}</div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-fuchsia-300">
+                  Модификатор раскрыт!
+                </div>
+                <div className="font-display text-2xl font-black text-white">
+                  {MODIFIER_CATALOG[activeMod.modifierType].name}
+                </div>
+                <p className="text-sm text-indigo-200">
+                  {MODIFIER_CATALOG[activeMod.modifierType].description}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="text-5xl animate-pulse">🎁</div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-fuchsia-300">
+                  Кот в мешке
+                </div>
+                <div className="font-display text-2xl font-black gold-text">
+                  Секретный модификатор!
+                </div>
+                <p className="text-sm text-indigo-200">
+                  Жмите кнопку, чтобы забрать сюрприз! Что внутри — узнаете только после нажатия.
+                </p>
+              </>
+            )}
             {activeMod.summary && (
               <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 p-3 text-sm font-semibold text-emerald-200">
                 {activeMod.summary}
@@ -448,8 +486,10 @@ export const PlayerPage: React.FC = () => {
             <button
               type="button"
               disabled={buzzerState !== 'OPEN'}
+              onPointerDown={handleBuzz}
               onClick={handleBuzz}
-              className={`w-56 h-56 sm:w-64 sm:h-64 rounded-full font-display font-black text-center flex flex-col items-center justify-center p-5 select-none transition-all duration-150 border-8 shadow-2xl ${
+              style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
+              className={`w-60 h-60 sm:w-64 sm:h-64 rounded-full font-display font-black text-center flex flex-col items-center justify-center p-5 select-none touch-manipulation transition-transform duration-75 border-8 shadow-2xl ${
                 buzzerState === 'OPEN'
                   ? 'bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-700 border-amber-300 text-slate-950 active:scale-95 shadow-[0_0_60px_rgba(16,185,129,0.65)] animate-pulse cursor-pointer'
                   : buzzerState === 'YOU_ANSWER'

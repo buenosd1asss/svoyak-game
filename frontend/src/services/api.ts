@@ -2,10 +2,31 @@ import { CategoryDTO, QuestionWithAnswer, RoomStateSnapshot } from '@svoyak/shar
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
+function getAuthHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (typeof window !== 'undefined') {
+    const libPass = sessionStorage.getItem('svoyak_library_password');
+    if (libPass) headers['x-library-password'] = libPass;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('svoyak_host_')) {
+        const val = localStorage.getItem(k);
+        if (val) {
+          headers['x-host-token'] = val;
+          break;
+        }
+      }
+    }
+  }
+  return headers;
+}
+
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
+      ...getAuthHeaders(),
       ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...(init?.headers || {}),
     },
@@ -120,7 +141,7 @@ export const api = {
       body: JSON.stringify({ imageUrl }),
     }),
 
-  exportLibraryUrl: () => `${API_BASE}/api/questions/export`,
+  exportLibrary: () => request<unknown>('/api/questions/export'),
 
   importLibrary: (jsonData: unknown) =>
     request<{ importedCategories: number; importedQuestions: number }>('/api/questions/import', {

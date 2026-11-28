@@ -18,7 +18,9 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({
   onSelectTarget,
   onClose,
 }) => {
-  const def = MODIFIER_CATALOG[activeModifier.modifierType];
+  const isRevealed = activeModifier.winnerId !== null && activeModifier.modifierType !== null;
+  const def = activeModifier.modifierType ? MODIFIER_CATALOG[activeModifier.modifierType] : null;
+
   const canPickTarget =
     activeModifier.awaitingTarget &&
     (isHost || (currentPlayerId && currentPlayerId === activeModifier.winnerId));
@@ -28,25 +30,50 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md">
       <div className="studio-panel w-full max-w-2xl rounded-3xl p-6 sm:p-8 border-2 border-fuchsia-400/70 animate-pop-in text-center">
-        <div
-          className={`mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br ${def.color} text-4xl shadow-2xl`}
-        >
-          {def.icon}
-        </div>
-
-        <div className="text-xs font-bold uppercase tracking-[0.25em] text-fuchsia-300">
-          Специальный модификатор
-        </div>
-        <h2 className="mt-1 font-display text-3xl sm:text-4xl font-black text-white">
-          {def.name}
-        </h2>
-        <p className="mt-2 text-base text-indigo-100">{def.description}</p>
-        <p className="mt-1 text-xs text-indigo-300/80">{def.rules}</p>
+        {!isRevealed ? (
+          <>
+            <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-600 via-purple-700 to-indigo-800 text-5xl shadow-2xl animate-pulse">
+              🎁
+            </div>
+            <div className="text-xs font-bold uppercase tracking-[0.25em] text-fuchsia-300">
+              Кот в мешке
+            </div>
+            <h2 className="mt-1 font-display text-3xl sm:text-4xl font-black gold-text">
+              Секретный модификатор!
+            </h2>
+            <p className="mt-2 text-base text-indigo-100">
+              Что внутри — узнаете только после нажатия кнопки. Это может быть как мощный бонус, так и ловушка!
+            </p>
+            {isHost && def && (
+              <div className="mt-3 inline-block rounded-xl border border-indigo-400/30 bg-slate-900/80 px-3 py-1.5 text-xs text-indigo-300">
+                Только для ведущего: внутри {def.icon} <strong>{def.name}</strong>
+              </div>
+            )}
+          </>
+        ) : (
+          def && (
+            <>
+              <div
+                className={`mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br ${def.color} text-4xl shadow-2xl animate-flash-win`}
+              >
+                {def.icon}
+              </div>
+              <div className="text-xs font-bold uppercase tracking-[0.25em] text-fuchsia-300">
+                Модификатор раскрыт!
+              </div>
+              <h2 className="mt-1 font-display text-3xl sm:text-4xl font-black text-white">
+                {def.name}
+              </h2>
+              <p className="mt-2 text-base text-indigo-100">{def.description}</p>
+              <p className="mt-1 text-xs text-indigo-300/80">{def.rules}</p>
+            </>
+          )
+        )}
 
         <div className="mt-6">
           {activeModifier.buzzerOpen && (
             <div className="rounded-2xl border border-amber-400/50 bg-amber-500/15 p-4 text-amber-200 font-display font-bold text-lg animate-pulse">
-              Жмите кнопку! Кто первый — того и модификатор!
+              Жмите кнопку! Кто первый — того и сюрприз!
             </div>
           )}
 

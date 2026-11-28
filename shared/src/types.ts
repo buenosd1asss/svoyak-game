@@ -105,7 +105,7 @@ export interface ActiveQuestionState {
 
 export interface ActiveModifierState {
   cellId: string;
-  modifierType: ModifierType;
+  modifierType: ModifierType | null;
   buzzerOpen: boolean;
   winnerId: string | null;
   winnerName: string | null;

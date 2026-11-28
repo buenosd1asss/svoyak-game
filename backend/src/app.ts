@@ -9,6 +9,7 @@ import { roomsRouter } from './routes/rooms';
 import { categoriesRouter } from './routes/categories';
 import { questionsRouter } from './routes/questions';
 import { uploadsRouter } from './routes/uploads';
+import { requireHostAccess } from './middleware/requireHost';
 
 export function createApp() {
   const app = express();
@@ -64,9 +65,9 @@ export function createApp() {
 
   // REST API маршруты
   app.use('/api/rooms', roomsRouter);
-  app.use('/api/categories', categoriesRouter);
-  app.use('/api/questions', questionsRouter);
-  app.use('/api/uploads', uploadsRouter);
+  app.use('/api/categories', requireHostAccess, categoriesRouter);
+  app.use('/api/questions', requireHostAccess, questionsRouter);
+  app.use('/api/uploads', requireHostAccess, uploadsRouter);
 
   // В production отдаем собранный фронтенд (SPA fallback)
   const staticDir =

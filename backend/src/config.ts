@@ -20,6 +20,7 @@ const EnvSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(60000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(20).default(120),
   STATIC_FRONTEND_DIR: z.string().optional(),
+  LIBRARY_PASSWORD: z.string().default('svoyak-host'),
 });
 
 const parsed = EnvSchema.safeParse(process.env);

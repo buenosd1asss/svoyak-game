@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Monitor, Play, Sparkles, Users } from 'lucide-react';
+import { Monitor, Play, Sparkles, Users } from 'lucide-react';
 import { api } from '../services/api';
 import { saveHostToken, savePlayerSession } from '../services/socket';
 import { SoundToggle } from '../components/SoundToggle';
@@ -71,14 +71,7 @@ export const HomePage: React.FC = () => {
           Телевизионная интеллектуальная викторина
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigate('/library')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/30 bg-slate-900/70 px-3 py-2 text-sm font-medium text-indigo-100 hover:border-amber-400/70 hover:text-amber-300 transition"
-          >
-            <BookOpen className="h-4 w-4 text-amber-400" />
-            <span className="hidden sm:inline">Библиотека вопросов</span>
-          </button>
+
           <SoundToggle />
         </div>
       </header>
