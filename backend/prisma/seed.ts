@@ -4,15 +4,32 @@ import { PREVIOUS_DEFAULT_CATEGORY_NAMES, SEED_CATEGORIES } from './seedData';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Начинаю обновление базы данных «СВОЯК» (мега-пакет из 5 выпусков Коваля)...');
+  console.log('Начинаю проверку и обновление базы данных «СВОЯК» (28 категорий)...');
 
-  // Маркер мега-пакета из 5 выпусков — категория «Не пельмени!»
-  const megaPackMarker = await prisma.category.findUnique({
+  // 1. Удаляем категории с битой кодировкой (если PowerShell ранее пересохранил файл в CP1251)
+  const deletedMojibake = await prisma.category.deleteMany({
+    where: {
+      OR: [
+        { name: { contains: 'Р°' } },
+        { name: { contains: 'Рµ' } },
+        { name: { contains: 'Рѕ' } },
+        { name: { contains: 'С‚' } },
+        { name: { contains: 'Рё' } },
+      ],
+    },
+  });
+
+  if (deletedMojibake.count > 0) {
+    console.log(`Удалено категорий с битой кодировкой: ${deletedMojibake.count}`);
+  }
+
+  // 2. Маркер актуального пакета из 6 выпусков — «Эффект Манделы»
+  const ep6Marker = await prisma.category.findUnique({
     where: { name: 'Эффект Манделы' },
   });
 
-  if (!megaPackMarker) {
-    console.log('Обновляю стандартные категории на мега-пакет из 5 выпусков Свояка...');
+  if (!ep6Marker) {
+    console.log('Обновляю стандартные категории на полный пакет из 6 выпусков Свояка...');
     await prisma.category.deleteMany({
       where: {
         name: { in: PREVIOUS_DEFAULT_CATEGORY_NAMES },
