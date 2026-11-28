@@ -1,10 +1,25 @@
 import { PrismaClient } from '@prisma/client';
-import { SEED_CATEGORIES } from './seedData';
+import { OLD_ACADEMIC_CATEGORY_NAMES, SEED_CATEGORIES } from './seedData';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Начинаю наполнение базы данных «СВОЯК»...');
+  console.log('Начинаю обновление/наполнение базы данных «СВОЯК»...');
+
+  // Проверяем, загружен ли уже новый современный набор категорий (маркер — «Мемы и интернет»)
+  const modernMarker = await prisma.category.findUnique({
+    where: { name: 'Мемы и интернет' },
+  });
+
+  if (!modernMarker) {
+    console.log('Обнаружен старый или пустой набор. Обновляю стандартные категории на современные...');
+    // Удаляем только старые стандартные категории (пользовательские категории останутся нетронутыми)
+    await prisma.category.deleteMany({
+      where: {
+        name: { in: OLD_ACADEMIC_CATEGORY_NAMES },
+      },
+    });
+  }
 
   let createdCategories = 0;
   let createdQuestions = 0;
@@ -24,6 +39,7 @@ async function main() {
             answer: q.answer,
             value: q.value,
             difficulty: q.difficulty,
+            imageUrl: q.imageUrl ?? null,
             explanation: q.explanation,
             roundHint: q.roundHint,
           })),
@@ -43,6 +59,7 @@ async function main() {
             answer: q.answer,
             value: q.value,
             difficulty: q.difficulty,
+            imageUrl: q.imageUrl ?? null,
             explanation: q.explanation,
             roundHint: q.roundHint,
           })),
