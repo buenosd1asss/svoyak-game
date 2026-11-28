@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String?
+  questions   Question[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Question {
+  id          String   @id @default(cuid())
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  text        String
+  answer      String
+  value       Int
+  difficulty  Int      @default(1)
+  imageUrl    String?
+  explanation String?
+  roundHint   Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([categoryId, value])
+}
+
+model Room {
+  id                   String      @id @default(cuid())
+  code                 String      @unique
+  hostToken            String      @unique
+  status               String      @default("SETUP")
+  currentRound         Int         @default(1)
+  currentTurnPlayerId  String?
+  nextPriorityPlayerId String?
+  settingsJson         Json
+  stateJson            Json
+  players              Player[]
+  events               GameEvent[]
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  @@index([code])
+}
+
+model Player {
+  id         String   @id @default(cuid())
+  roomId     String
+  room       Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  name       String
+  token      String   @unique
+  score      Int      @default(0)
+  lastDelta  Int?
+  connected  Boolean  @default(true)
+  turnOrder  Int      @default(0)
+  buffsJson  Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([roomId, name])
+  @@index([roomId])
+}
+
+model GameEvent {
+  id          String   @id @default(cuid())
+  roomId      String
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  type        String
+  message     String
+  playerId    String?
+  playerName  String?
+  delta       Int?
+  roundNumber Int      @default(1)
+  payloadJson Json?
+  createdAt   DateTime @default(now())
+
+  @@index([roomId, createdAt])
+}
