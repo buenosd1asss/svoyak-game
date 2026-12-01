@@ -54,12 +54,13 @@ export class RoomService {
     });
     const r1 = categories.filter((c) => c._count.questions >= 6 && (c.questions[0]?.roundHint ?? 1) === 1);
     const r2 = categories.filter((c) => c._count.questions >= 5 && (c.questions[0]?.roundHint ?? 1) === 2);
-    const r3 = categories.filter((c) => c._count.questions >= 5 && (c.questions[0]?.roundHint ?? 1) === 3);
-    const fallback = categories.filter((c) => c._count.questions >= 5);
+    const r3 = categories.filter((c) => c._count.questions >= 6 && (c.questions[0]?.roundHint ?? 1) === 3);
+    const fallback6 = categories.filter((c) => c._count.questions >= 6);
+    const fallback5 = categories.filter((c) => c._count.questions >= 5);
 
-    state.settings.rounds[0].categoryIds = (r1.length >= 5 ? r1 : fallback).slice(0, 5).map((c) => c.id);
-    state.settings.rounds[1].categoryIds = (r2.length >= 7 ? r2 : fallback.slice(5)).slice(0, 7).map((c) => c.id);
-    state.settings.rounds[2].categoryIds = (r3.length >= 8 ? r3 : fallback.slice(12)).slice(0, 8).map((c) => c.id);
+    state.settings.rounds[0].categoryIds = (r1.length >= 5 ? r1 : fallback6).slice(0, 5).map((c) => c.id);
+    state.settings.rounds[1].categoryIds = (r2.length >= 5 ? r2 : fallback5.slice(5)).slice(0, 5).map((c) => c.id);
+    state.settings.rounds[2].categoryIds = (r3.length >= 5 ? r3 : fallback6.slice(10)).slice(0, 5).map((c) => c.id);
 
     await prisma.room.create({
       data: {

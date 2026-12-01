@@ -96,13 +96,13 @@ export const DEFAULT_ROUNDS: RoundConfig[] = [
     roundNumber: 2,
     categoryIds: [],
     values: [200, 400, 600, 800, 1000],
-    maxCategories: 7,
+    maxCategories: 5,
   },
   {
     roundNumber: 3,
     categoryIds: [],
-    values: [300, 600, 900, 1200, 1500],
-    maxCategories: 8,
+    values: [300, 600, 900, 1200, 1500, 1800],
+    maxCategories: 5,
   },
 ];
 
