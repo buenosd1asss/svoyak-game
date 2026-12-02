@@ -1,48 +1,24 @@
 import { PrismaClient } from '@prisma/client';
-import { PREVIOUS_DEFAULT_CATEGORY_NAMES, SEED_CATEGORIES } from './seedData';
+import { CATEGORIES_TO_REPLACE_V6, SEED_CATEGORIES } from './seedData';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Начинаю проверку и обновление базы данных «СВОЯК» (28 категорий)...');
+  console.log('Начинаю проверку и обновление базы данных «СВОЯК» (пакет v6)...');
 
-  // 1. Удаляем категории с битой кодировкой (если PowerShell ранее пересохранил файл в CP1251)
-  const deletedMojibake = await prisma.category.deleteMany({
-    where: {
-      OR: [
-        { name: { contains: 'Р°' } },
-        { name: { contains: 'Рµ' } },
-        { name: { contains: 'Рѕ' } },
-        { name: { contains: 'С‚' } },
-        { name: { contains: 'Рё' } },
-      ],
-    },
+  // Маркер нового пакета общих знаний v6 — «Как это устроено»
+  const v6Marker = await prisma.category.findUnique({
+    where: { name: 'Как это устроено' },
   });
 
-  if (deletedMojibake.count > 0) {
-    console.log(`Удалено категорий с битой кодировкой: ${deletedMojibake.count}`);
-  }
-
-  // 2. Маркер актуального пакета из 6 выпусков — «Эффект Манделы»
-  const ep6Marker = await prisma.category.findUnique({
-    where: { name: 'Отношения, свидания и этикет' },
-  });
-
-  if (!ep6Marker) {
-    console.log('Обновляю стандартные категории на полный пакет из 6 выпусков Свояка...');
-    await prisma.category.deleteMany({
+  if (!v6Marker) {
+    console.log('Применяю обновление v6: заменяю только 17 указанных категорий (пользовательские не трогаю)...');
+    const deleted = await prisma.category.deleteMany({
       where: {
-        name: { in: PREVIOUS_DEFAULT_CATEGORY_NAMES },
+        name: { in: CATEGORIES_TO_REPLACE_V6 },
       },
     });
-  }
-
-  // Обновляем «Мемы и интернет», если там ещё старые мемы
-  const freshMemes = await prisma.question.findFirst({
-    where: { answer: 'Закулисье (The Backrooms)' },
-  });
-  if (!freshMemes) {
-    await prisma.category.deleteMany({ where: { name: 'Мемы и интернет' } });
+    console.log(`Удалено старых категорий для замены: ${deleted.count}`);
   }
 
   let createdCategories = 0;
@@ -64,7 +40,7 @@ async function main() {
             value: q.value,
             difficulty: q.difficulty,
             imageUrl: q.imageUrl ?? null,
-            explanation: q.explanation,
+            explanation: q.explanation ?? null,
             roundHint: q.roundHint,
           })),
         });
@@ -84,7 +60,7 @@ async function main() {
             value: q.value,
             difficulty: q.difficulty,
             imageUrl: q.imageUrl ?? null,
-            explanation: q.explanation,
+            explanation: q.explanation ?? null,
             roundHint: q.roundHint,
           })),
         },
